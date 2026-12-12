@@ -49,7 +49,40 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#include <mmsystem.h>
+#endif
+
 namespace {
+
+// Qt 的音频后端在部分机器上打不开默认输出设备（AUDCLNT_E_DEVICE_IN_USE），
+// WAV 优先交给系统 PlaySound 播放，失败再退回 QMediaPlayer。
+bool playAudioFile(const QString &path, QMediaPlayer *player)
+{
+#ifdef Q_OS_WIN
+    if (PlaySoundW(reinterpret_cast<const wchar_t *>(path.utf16()), nullptr,
+                   SND_FILENAME | SND_ASYNC | SND_NODEFAULT)) {
+        if (player)
+            player->stop();
+        return true;
+    }
+#endif
+    if (!player)
+        return false;
+    player->setSource(QUrl::fromLocalFile(path));
+    player->play();
+    return true;
+}
+
+void stopAudioFile(QMediaPlayer *player)
+{
+#ifdef Q_OS_WIN
+    PlaySoundW(nullptr, nullptr, 0);
+#endif
+    if (player)
+        player->stop();
+}
 
 QString settingsPath()
 {
@@ -878,16 +911,13 @@ void MainWindow::connectSignals()
             m_canvas->addVideoAsset(id);
         else if (assetIsAudio(*a)) {
             if (m_playingAsset == id) {
-                m_audioPreview->stop();
+                stopAudioFile(m_audioPreview);
                 m_playingAsset.clear();
                 return;
             }
             const QString path = m_store->mediaPath(id);
-            if (!path.isEmpty()) {
+            if (!path.isEmpty() && playAudioFile(path, m_audioPreview))
                 m_playingAsset = id;
-                m_audioPreview->setSource(QUrl::fromLocalFile(path));
-                m_audioPreview->play();
-            }
         }
     });
     connect(m_assets, &AssetsPanel::requestImageEdit, this,

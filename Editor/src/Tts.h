@@ -9,6 +9,7 @@ class QNetworkAccessManager;
 class QProcess;
 class QTimer;
 class QLabel;
+class QComboBox;
 class QPlainTextEdit;
 class QLineEdit;
 class QDoubleSpinBox;
@@ -31,6 +32,12 @@ public:
     bool detect();          // 探测已运行的服务（阻塞很短）
     void startServer();     // 启动 breeze-server
     void synthesize(const QString &text, const QString &instruction, double cfgScale, int seed);
+    void synthesizeWindows(const QString &text);   // 系统语音（SAPI），无需下载模型
+
+    // Breeze 安装目录 / 模型是否齐全；目录可在「语音合成」对话框里选择并记住
+    static QString breezeRoot();
+    static void setBreezeRoot(const QString &dir);
+    static bool breezeAvailable();
 
 signals:
     void status(const QString &text);
@@ -65,8 +72,12 @@ private:
     void synth();
     void setBusy(bool busy);
     void updateStatus();
+    void updateEngineUi();
 
     TtsService *m_service;
+    QComboBox *m_engine = nullptr;
+    QLineEdit *m_dirEdit = nullptr;
+    QPushButton *m_browseBtn = nullptr;
     QPlainTextEdit *m_text = nullptr;
     QLineEdit *m_instruction = nullptr;
     QDoubleSpinBox *m_cfg = nullptr;

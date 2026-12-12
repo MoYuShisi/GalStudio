@@ -66,6 +66,7 @@ target_link_libraries(GalStudio PRIVATE
     Qt6::Widgets
     Qt6::Multimedia
     Qt6::Network
+    winmm
 )
 
 target_include_directories(GalStudio PRIVATE src)

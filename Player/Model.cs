@@ -301,6 +301,8 @@ public class AssetStore : IDisposable
                 else if (asset.type == "audio" || asset.type == "video")
                 {
                     var ext = ExtensionFor(asset);
+                    if (ext == ".wav")
+                        bytes = NormalizeWav(bytes);
                     var path = Path.Combine(_tempDir, asset.id + ext);
                     if (!File.Exists(path) || new FileInfo(path).Length != bytes.Length)
                         File.WriteAllBytes(path, bytes);
@@ -329,6 +331,42 @@ public class AssetStore : IDisposable
         {
             return null;
         }
+    }
+
+    // 有些 TTS 服务返回流式 WAV，RIFF 与 data 块长度写成 0xFFFFFFFF，
+    // 严格的解码器会判定文件无效导致没有声音，这里按实际字节数修正。
+    private static byte[] NormalizeWav(byte[] data)
+    {
+        if (data.Length < 44 || data[0] != (byte)'R' || data[1] != (byte)'I'
+            || data[2] != (byte)'F' || data[3] != (byte)'F')
+            return data;
+        var copy = (byte[])data.Clone();
+
+        void Put(int at, long value)
+        {
+            var v = (uint)Math.Clamp(value, 0, uint.MaxValue);
+            copy[at] = (byte)(v & 0xFF);
+            copy[at + 1] = (byte)((v >> 8) & 0xFF);
+            copy[at + 2] = (byte)((v >> 16) & 0xFF);
+            copy[at + 3] = (byte)((v >> 24) & 0xFF);
+        }
+
+        Put(4, copy.Length - 8);
+        var pos = 12;
+        while (pos + 8 <= copy.Length)
+        {
+            var id = System.Text.Encoding.ASCII.GetString(copy, pos, 4);
+            if (id == "data")
+            {
+                Put(pos + 4, copy.Length - pos - 8);
+                break;
+            }
+            var len = (long)BitConverter.ToUInt32(copy, pos + 4);
+            if (len <= 0 || pos + 8 + len > copy.Length)
+                break;
+            pos += 8 + (int)len + (int)(len & 1);
+        }
+        return copy;
     }
 
     private static string ExtensionFor(GalAsset a)
