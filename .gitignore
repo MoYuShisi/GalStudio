@@ -1,0 +1,26 @@
+# 构建产物
+Editor/build/
+Player/bin/
+Player/obj/
+*.obj
+*.pdb
+*.ilk
+*.user
+
+# 运行时打包与导出产物（由 build.bat / dotnet publish 生成，不入库）
+App/
+Export/PlayerTemplate/
+.tools/
+
+# 缓存、日志、IDE
+.vs/
+.vscode/
+.idea/
+__pycache__/
+*.log
+
+# 本地快捷方式与系统文件
+*.lnk
+Thumbs.db
+desktop.ini
+.DS_Store
