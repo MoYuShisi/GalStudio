@@ -22,10 +22,6 @@ Galgame（视觉小说）可视化制作工具：编辑器负责编排画面、�
 
 ![编辑器](docs/screenshots/editor.png)
 
-用同一份工程导出的独立游戏（双击即玩，自带运行时）：
-
-![游戏画面](docs/screenshots/game-title.png)
-
 ## 目录结构
 
 ```
