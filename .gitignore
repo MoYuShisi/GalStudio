@@ -12,6 +12,10 @@ App/
 Export/PlayerTemplate/
 .tools/
 
+# 本地作品与素材（不外传）
+Samples/
+Resources/demo/
+
 # 缓存、日志、IDE
 .vs/
 .vscode/

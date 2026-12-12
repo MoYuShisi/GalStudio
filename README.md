@@ -35,8 +35,7 @@ Galgame（视觉小说）可视化制作工具：编辑器负责编排画面、�
 │  ├─ CMakeLists.txt
 │  └─ build.bat            一键编译脚本
 ├─ Player/                 C# / Avalonia 游戏运行时
-├─ Resources/              应用图标与示例图片
-├─ Samples/星屑之夏.gal      示例工程
+├─ Resources/              应用图标
 ├─ docs/screenshots/       界面截图
 └─ .gitignore
 ```
