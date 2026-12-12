@@ -6,6 +6,26 @@ Galgame（视觉小说）可视化制作工具：编辑器负责编排画面、�
 - 游戏运行时：C# / .NET 10 / Avalonia 11（视频由 LibVLC 播放）
 - 工程文件：`.gal`（UTF-8 JSON，素材以 data URL 内嵌，单文件即可携带全部内容）
 
+## 直接下载运行（不需要编译）
+
+打包好的 Windows 免安装版在 Releases 里：
+
+**[下载 GalStudio（win64，解压即用）](../../releases/latest)**
+
+解压后双击 `GalStudio.exe` 即可，已内置 Qt 运行库、FFmpeg 与 VC++ 运行库，目标机器不需要安装任何环境，也不需要 .NET / Qt。
+
+仓库里只放源码，`App/`、`Export/PlayerTemplate/` 等构建产物和依赖缓存都不入库。
+
+## 界面
+
+编辑器（画布 / 素材库 / 图层与属性 / 剧情表）：
+
+![编辑器](docs/screenshots/editor.png)
+
+用同一份工程导出的独立游戏（双击即玩，自带运行时）：
+
+![游戏画面](docs/screenshots/game-title.png)
+
 ## 目录结构
 
 ```
@@ -17,6 +37,7 @@ Galgame（视觉小说）可视化制作工具：编辑器负责编排画面、�
 ├─ Player/                 C# / Avalonia 游戏运行时
 ├─ Resources/              应用图标与示例图片
 ├─ Samples/星屑之夏.gal      示例工程
+├─ docs/screenshots/       界面截图
 └─ .gitignore
 ```
 
